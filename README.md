@@ -8,10 +8,10 @@ Originally developed as a data source for ["Coding the News,"](https://palewi.re
 
 ## Requirements
 
-Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
+Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync
+make install
 ```
 
 ## Running the pipeline

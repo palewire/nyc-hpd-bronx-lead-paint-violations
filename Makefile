@@ -1,4 +1,4 @@
-.PHONY: all install lint
+.PHONY: all install lint format format-check type-check check
 
 # Run the full pipeline from scratch
 all: output/bronx_buildings.json
@@ -15,12 +15,27 @@ clean_violations:
 
 # Install dependencies
 install:
-	uv sync
+	uv sync --locked
 	uv run pre-commit install
 
 # Lint the scripts
 lint:
-	uv run ruff check scripts/
+	uv run ruff check
+
+# Format the scripts
+format:
+	uv run ruff format
+
+# Check formatting without changing files
+format-check:
+	uv run ruff format --check
+
+# Check types
+type-check:
+	uv run ty check
+
+# Run all non-mutating checks
+check: lint format-check type-check
 
 # Step 1: Download raw HPD violations (Bronx, Class C, Open)
 output/violations_raw.csv:

@@ -1,5 +1,4 @@
-"""
-Clean the violation description field in the final JSON output.
+"""Clean the violation description field in the final JSON output.
 
 Every HPD violation description begins with the same boilerplate legal
 citation, followed by location-specific text describing the exact surface
@@ -35,13 +34,22 @@ _APT_PATTERN = re.compile(r"\bapt\s+([a-z0-9]{1,4})\b", re.IGNORECASE)
 
 
 def split_description(text: str) -> tuple[str, str]:
-    """
-    Split a violation description into its boilerplate legal citation and the
-    location-specific detail that follows the work-practices reference.
+    """Split a violation description into boilerplate and location detail.
 
-    Returns a ``(boilerplate, specific)`` tuple.  If the marker is absent the
-    whole text is returned as the boilerplate and ``specific`` is an empty
-    string.
+    The boilerplate is the legal citation. The location detail is the text
+    that follows the work-practices reference.
+
+    Args:
+        text: The full violation description.
+
+    Returns:
+        A ``(boilerplate, specific)`` tuple. If the marker is absent the
+        whole text is returned as the boilerplate and ``specific`` is an
+        empty string.
+
+    Examples:
+        >>> split_description("no marker here")
+        ('no marker here', '')
     """
     match = _SPLIT_PATTERN.search(text)
     if not match:
@@ -58,15 +66,25 @@ def _titlecase_apt(match: re.Match) -> str:
 
 
 def to_sentence_case(text: str) -> str:
-    """
-    Convert an ALL-CAPS string to sentence case (first character capitalised,
-    remainder lower-cased).
+    """Convert an ALL-CAPS string to sentence case.
+
+    The first character is capitalised and the remainder is lower-cased.
 
     Apartment number references such as ``APT C3`` or ``APT 1B`` are
     title-cased (``Apt C3``, ``Apt 1B``) rather than fully lower-cased.
 
     Ordinal suffixes such as ``1st``, ``2nd``, ``3rd``, ``4th`` that are
     already lower-cased in the source data are preserved by this approach.
+
+    Args:
+        text: The text to convert.
+
+    Returns:
+        The text in sentence case.
+
+    Examples:
+        >>> to_sentence_case("APT C3 KITCHEN")
+        'Apt C3 kitchen'
     """
     if not text:
         return text
@@ -82,7 +100,7 @@ def to_sentence_case(text: str) -> str:
 input_path = output_dir / "bronx_buildings.json"
 print(f"Loading {input_path} ...")
 
-with open(input_path) as f:
+with Path(input_path).open() as f:
     buildings = json.load(f)
 
 print(f"  {len(buildings):,} buildings loaded.")
@@ -117,7 +135,7 @@ if unmatched:
 # Save
 # ------------------------------------------------------------------
 
-with open(input_path, "w") as f:
+with Path(input_path).open("w") as f:
     json.dump(buildings, f, indent=2)
 
 print(f"Saved cleaned data to {input_path}")
