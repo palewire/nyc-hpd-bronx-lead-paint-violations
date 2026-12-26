@@ -1,6 +1,7 @@
-"""
-Merge the grouped lead-paint violations data from 03_filter_violations.py with
-the PLUTO latitude/longitude data from 02_download_pluto.py, then serialize the
+"""Merge grouped lead-paint violations with PLUTO coordinates and write JSON.
+
+Combines the output of 03_filter_violations.py with the PLUTO
+latitude/longitude data from 02_download_pluto.py, then serializes the
 result to a JSON schema suitable for use in a SvelteKit app.
 
 The two datasets are joined on the BBL (Borough-Block-Lot) identifier, which
@@ -24,11 +25,22 @@ output_dir = script_dir / "output"
 
 
 def bbl_to_str(series: pd.Series) -> pd.Series:
-    """
-    Convert a BBL column to a clean string, handling the common case where
-    pandas reads it as float64 (e.g. 2012340001.0) due to null values in
-    the column. Without this fix, the trailing .0 prevents the join from
-    matching rows across the two datasets.
+    """Convert a BBL column to a clean string.
+
+    Handles the common case where pandas reads it as float64
+    (e.g. 2012340001.0) due to null values in the column. Without this fix,
+    the trailing .0 prevents the join from matching rows across the two
+    datasets.
+
+    Args:
+        series: The BBL column as read from a file.
+
+    Returns:
+        A series of BBL strings, with nulls left as nulls.
+
+    Examples:
+        >>> bbl_to_str(pd.Series([2012340001.0, None])).tolist()[0]
+        '2012340001'
     """
     # Drop nulls before converting so we don't produce the string "nan"
     mask = series.notna()
@@ -38,9 +50,16 @@ def bbl_to_str(series: pd.Series) -> pd.Series:
 
 
 def ensure_list_column(series: pd.Series) -> pd.Series:
-    """Ensure a column contains Python lists, accepting legacy stringified lists."""
+    """Ensure a column contains Python lists, accepting legacy stringified lists.
 
-    def _coerce(value: Any) -> list:
+    Args:
+        series: A column whose values are lists, stringified lists or nulls.
+
+    Returns:
+        A series where every value is a list.
+    """
+
+    def _coerce(value: Any) -> list:  # noqa: ANN401  # values can be any type
         if isinstance(value, list):
             return value
         if (
@@ -53,11 +72,11 @@ def ensure_list_column(series: pd.Series) -> pd.Series:
             return literal_eval(value)
         return list(value) if hasattr(value, "__iter__") else [value]
 
-    return series.apply(_coerce)
+    return series.apply(_coerce)  # ty: ignore[invalid-explicit-return]  # pandas stubs widen the type
 
 
 # ------------------------------------------------------------------
-# Step 1 – Load the violations data produced by 03_filter_violations.py
+# Step 1 - Load the violations data produced by 03_filter_violations.py
 # ------------------------------------------------------------------
 
 print("Loading grouped violations data ...")
@@ -75,7 +94,7 @@ if null_bbl:
 print(f"  {len(violations):,} buildings loaded.")
 
 # ------------------------------------------------------------------
-# Step 2 – Load the PLUTO data produced by 02_download_pluto.py
+# Step 2 - Load the PLUTO data produced by 02_download_pluto.py
 # ------------------------------------------------------------------
 
 print("Loading PLUTO data ...")
@@ -89,7 +108,7 @@ pluto = pluto.drop_duplicates(subset="bbl")
 print(f"  {len(pluto):,} PLUTO records loaded.")
 
 # ------------------------------------------------------------------
-# Step 3 – Merge latitude and longitude onto the violations data
+# Step 3 - Merge latitude and longitude onto the violations data
 # ------------------------------------------------------------------
 
 print("Merging latitude and longitude ...")
@@ -111,7 +130,7 @@ if without_coords:
     )
 
 # ------------------------------------------------------------------
-# Step 4 – Convert to the JSON format used by the SvelteKit app
+# Step 4 - Convert to the JSON format used by the SvelteKit app
 # ------------------------------------------------------------------
 
 print("Converting to JSON ...")
@@ -123,12 +142,12 @@ merged["statuses"] = ensure_list_column(merged["statuses"])
 merged["violationids"] = ensure_list_column(merged["violationids"])
 merged["ordernumbers"] = ensure_list_column(merged["ordernumbers"])
 
-records = []
+records: list[dict[str, Any]] = []
 
 for _, row in merged.iterrows():
     # Pair and sort violations by date (most recent first)
     violations_tuples = list(
-        zip(
+        zip(  # noqa: B905  # keep lenient behavior of the original script
             row["descriptions"],
             row["dates"],
             row["statuses"],
@@ -174,7 +193,7 @@ for _, row in merged.iterrows():
     records.append(record)
 
 # ------------------------------------------------------------------
-# Step 5 – Sort by violation count and assign competitive ranks
+# Step 5 - Sort by violation count and assign competitive ranks
 # ------------------------------------------------------------------
 
 print("Ranking buildings ...")
@@ -200,13 +219,13 @@ print(
 )
 
 # ------------------------------------------------------------------
-# Step 6 – Save the output
+# Step 6 - Save the output
 # ------------------------------------------------------------------
 
 output_dir.mkdir(exist_ok=True)
 output_path = output_dir / "bronx_buildings.json"
 
-with open(output_path, "w") as f:
+with Path(output_path).open("w") as f:
     json.dump(records, f, indent=2)
 
 print(f"Saved {len(records):,} buildings to {output_path}")

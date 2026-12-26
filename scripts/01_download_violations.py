@@ -1,6 +1,6 @@
-"""
-Download open lead paint housing violations for the Bronx from the NYC HPD
-Housing Maintenance Code Violations dataset.
+"""Download open lead paint housing violations for the Bronx from NYC HPD.
+
+The source is the NYC HPD Housing Maintenance Code Violations dataset.
 
 Filtering is done server-side via Socrata SoQL query parameters so only the
 rows we need are transferred. The matching rows are fetched in pages of
@@ -8,7 +8,7 @@ rows we need are transferred. The matching rows are fetched in pages of
 
 Output: output/violations_raw.csv
 
-Source: NYC Open Data – Housing Maintenance Code Violations
+Source: NYC Open Data - Housing Maintenance Code Violations
 https://data.cityofnewyork.us/Housing-Development/Housing-Maintenance-Code-Violations/wvxf-dwi5
 
 Configuration

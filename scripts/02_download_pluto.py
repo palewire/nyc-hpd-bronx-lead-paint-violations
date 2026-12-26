@@ -1,6 +1,6 @@
-"""
-Download the latitude, longitude, and BBL columns from the NYC MapPLUTO
-dataset, which will later be merged with the violations data to add
+"""Download latitude, longitude and BBL columns from NYC MapPLUTO.
+
+The columns will later be merged with the violations data to add
 geographic coordinates to each building.
 
 The dataset is fetched in pages of 50,000 rows so no single request
@@ -8,7 +8,7 @@ risks timing out.
 
 Output: output/pluto_raw.parquet
 
-Source: NYC Open Data – Primary Land Use Tax Lot Output (MapPLUTO)
+Source: NYC Open Data - Primary Land Use Tax Lot Output (MapPLUTO)
 https://data.cityofnewyork.us/City-Government/Primary-Land-Use-Tax-Lot-Output-PLUTO-/64uk-42ks
 """
 

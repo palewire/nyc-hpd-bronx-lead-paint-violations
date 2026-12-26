@@ -1,6 +1,7 @@
-"""
-Read the lead-paint violations downloaded by 01_download_violations.py, group
-them by building, and write a summary Parquet file with one row per building.
+"""Group the downloaded lead-paint violations by building.
+
+Reads the file written by 01_download_violations.py and writes a summary file
+with one row per building.
 
 Each building row contains the violation count, the date of the most recent
 violation, and a nested list of all violation descriptions and dates for use
