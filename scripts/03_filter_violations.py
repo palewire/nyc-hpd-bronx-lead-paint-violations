@@ -40,7 +40,7 @@ violations["housenumber"] = violations["housenumber"].astype("string").fillna(""
 violations["streetname"] = violations["streetname"].astype("string").fillna("")
 violations["zipcode"] = violations["zip"].astype("string").fillna("").str.zfill(5)
 violations["currentstatus"] = (
-    violations["currentstatus"].astype("string").fillna("UNKNOWN")
+    violations["currentstatus"].astype("string").fillna("UNKNOWN").astype(object)
 )
 
 # Build a full street address by combining the house number and street name columns
